@@ -23,7 +23,7 @@ html,body{margin:0;padding:0}
 body{
   font-family:system-ui,-apple-system,"Segoe UI",Tahoma,"Noto Kufi Arabic","Helvetica Neue",sans-serif;
   background:var(--bg); color:var(--ink); font-size:15px; line-height:1.5;
-  padding-bottom:92px; -webkit-text-size-adjust:100%;
+  padding-bottom:168px; -webkit-text-size-adjust:100%;
 }
 .wrap{max-width:540px;margin:0 auto;padding:14px 14px 0}
 h1,h2,h3{margin:0;font-weight:700}
@@ -140,6 +140,41 @@ select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.o
 .amt.take{color:#b45309}
 .badge.take{background:#fef3c7;color:#b45309}
 .ico.take{background:#fef3c7}
+.fab{
+  position:fixed;left:16px;bottom:calc(88px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%;
+  border:0;background:linear-gradient(135deg,#0f766e,#14b8a6);color:#fff;z-index:30;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 10px 22px -8px rgba(15,118,110,.75);cursor:pointer;
+}
+.fab svg{width:26px;height:26px}
+.fab:active{transform:scale(.96)}
+.sheet{position:fixed;inset:0;z-index:60;display:none}
+.sheet.on{display:block}
+.sheet .scrim{position:absolute;inset:0;background:rgba(15,23,42,.45)}
+.sheet .panel{
+  position:absolute;left:0;right:0;bottom:0;background:var(--card);border-radius:22px 22px 0 0;
+  padding:10px 16px calc(16px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto;
+  box-shadow:0 -10px 34px rgba(15,23,42,.22);animation:up .18s ease-out;
+}
+@keyframes up{from{transform:translateY(18px);opacity:.6}to{transform:none;opacity:1}}
+.sheet .handle{width:42px;height:5px;border-radius:99px;background:#dbe2ea;margin:2px auto 10px}
+.qhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.qhead h3{font-size:16px}
+.qhead h3 .en{font-size:11px;color:var(--muted);font-weight:500}
+.qclose{border:0;background:#eef2f6;color:#5b6b80;width:34px;height:34px;border-radius:50%;font-size:15px;cursor:pointer}
+.qfoot{position:sticky;bottom:0;background:var(--card);padding:10px 0 2px;margin-top:2px}
+.catToggle{width:100%;text-align:right;border:1px dashed var(--line);background:#fff;color:#5b6b80;border-radius:12px;padding:11px 12px;font-size:12.5px;cursor:pointer;font-family:inherit}
+.catToggle:active{background:#f7fafc}
+.qamount{width:100%;font-size:30px;font-weight:800;text-align:center;padding:14px 10px;border-radius:14px;border:1px solid var(--line);direction:ltr;font-variant-numeric:tabular-nums}
+.pchips{display:flex;gap:8px;flex-wrap:wrap}
+.pchip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:10px 15px;font-size:13.5px;color:#5b6b80;cursor:pointer}
+.pchip.on{border-color:var(--brand2);background:var(--soft);color:var(--brand);font-weight:700}
+.mline{margin-top:11px;padding-top:10px;border-top:1px solid rgba(255,255,255,.3);font-size:12.5px;color:#fff}
+.mline b{font-weight:800}
+.prow{padding:12px 0;border-bottom:1px solid var(--line)}
+.prow:last-child{border-bottom:0;padding-bottom:0}
+.planline{display:flex;align-items:center;gap:10px;margin-top:9px}
+.planline label{flex:1;margin:0;font-size:11.5px;line-height:1.4}
+.planline input{width:112px;padding:8px 10px;font-size:14px;border-radius:10px;text-align:left}
 .types{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .types button{border:1px solid var(--line);background:#fff;border-radius:12px;padding:11px 8px;font-size:12.5px;color:#5b6b80;cursor:pointer;line-height:1.35;text-align:center}
 .types button.on{border-color:var(--brand2);background:var(--soft);color:var(--brand);font-weight:700}
@@ -199,6 +234,7 @@ select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.o
         <span>اتصرف: <b id="potOut">0</b></span>
         <span>اتسحب: <b id="potTaken">0</b></span>
       </div>
+      <div class="mline" id="potMonthly"></div>
     </div>
 
     <div class="stats">
@@ -256,6 +292,13 @@ select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.o
           <button data-type="topup">➕ إيداع في الصندوق</button>
         </div>
       </div>
+      <div class="field" id="depositKindField" style="display:none">
+        <label>نوع الإيداع / Deposit kind</label>
+        <div class="seg" id="depositKindSeg">
+          <button data-kind="monthly" class="on">📅 إيداع الشهر</button>
+          <button data-kind="once">1️⃣ مرة واحدة</button>
+        </div>
+      </div>
       <div class="field">
         <label>مين اللي دفع؟ / Who</label>
         <select id="fPerson"></select>
@@ -311,6 +354,10 @@ select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.o
       <div id="monthStats"></div>
     </div>
     <div class="card">
+      <h3>إيداع الشهر <span class="en">Monthly deposits</span></h3>
+      <div id="depositBox"></div>
+    </div>
+    <div class="card">
       <h3>آخر الشهر والتوفير <span class="en">Closing &amp; saving</span></h3>
       <div id="saveBox"></div>
     </div>
@@ -346,6 +393,55 @@ select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.o
   <button data-tab="people"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M2.8 20c0-3.6 2.8-5.6 6.2-5.6s6.2 2 6.2 5.6"/><path d="M16.6 5.2a3 3 0 0 1 0 5.6"/><path d="M17.6 14.6c2.2.5 3.6 2.3 3.6 5.4"/></svg></span>الأشخاص</button>
 </nav>
 
+<button class="fab" id="fab" aria-label="إضافة سريعة / Quick add">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+</button>
+
+<div class="sheet" id="quickSheet" role="dialog" aria-modal="true" aria-label="إضافة سريعة">
+  <div class="scrim" data-qk="close"></div>
+  <div class="panel">
+    <div class="handle"></div>
+    <div class="qhead">
+      <h3>إضافة سريعة <span class="en">Quick add</span></h3>
+      <button class="qclose" data-qk="close" aria-label="إغلاق">✕</button>
+    </div>
+    <div class="field">
+      <input type="text" id="qAmount" class="qamount" inputmode="decimal" dir="ltr" placeholder="0" autocomplete="off" aria-label="المبلغ / Amount">
+    </div>
+    <div class="field">
+      <div class="types" id="qTypeSeg">
+        <button data-qtype="expense" class="on">🧾 مصروف من الصندوق</button>
+        <button data-qtype="own">👤 دفع من فلوسه</button>
+        <button data-qtype="take">🤲 أخذ من الصندوق</button>
+        <button data-qtype="topup">➕ إيداع في الصندوق</button>
+      </div>
+    </div>
+    <div class="field" id="qKindField" style="display:none">
+      <label>نوع الإيداع / Deposit kind</label>
+      <div class="seg" id="qKindSeg">
+        <button data-qkind="monthly" class="on">📅 إيداع الشهر</button>
+        <button data-qkind="once">1️⃣ مرة واحدة</button>
+      </div>
+    </div>
+    <div class="field">
+      <label>مين؟ / Who</label>
+      <div class="pchips" id="qPeople"></div>
+    </div>
+    <div class="field">
+      <label id="qDescLabel">دفع في إيه؟ (اختياري) / What for</label>
+      <input type="text" id="qDesc" dir="auto" placeholder="مثال: فاتورة كهربا" maxlength="120" autocomplete="off">
+    </div>
+    <div class="field" id="qCatField">
+      <button type="button" class="catToggle" id="qCatToggle">＋ التصنيف (اختياري) / Category</button>
+      <div class="cats" id="qCats" style="display:none;margin-top:8px"></div>
+    </div>
+    <div class="qfoot">
+      <button class="btn" data-qk="save">حفظ ✓</button>
+      <button class="btn ghost" data-qk="full" style="margin-top:8px">الفورم الكامل للتفاصيل ←</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 <input type="file" id="fileInput" accept=".json,application/json" style="display:none">
 <script>
@@ -366,7 +462,7 @@ select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.o
 
   var DB_KEY = 'moneyApp.v1';
   var state = { currency: 'EGP', people: [], entries: [], settings: { savePct: 20 }, customCats: [] };
-  var ui = { tab: 'home', type: 'expense', histPerson: 'all', cat: 'other', month: todayISO().slice(0, 7) };
+  var ui = { tab: 'home', type: 'expense', histPerson: 'all', cat: 'other', month: todayISO().slice(0, 7), depositKind: 'monthly' };
   var storageBroken = false;
   var saveTimer = null;
 
@@ -456,6 +552,7 @@ select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.o
       amount: Math.round(amt * 100) / 100,
       cat: (e && typeof e.cat === 'string' && e.cat) ? String(e.cat).slice(0, 20) : 'other',
       type: normType(e),
+      monthly: !!(e && e.monthly),
       date: /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : todayISO(),
       createdAt: Number(e && e.createdAt) || Date.now()
     };
@@ -478,7 +575,7 @@ select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.o
     });
     var people = Array.isArray(d.people) ? d.people : [];
     state.people = people.filter(function (p) { return p && p.id && p.name; })
-      .map(function (p) { return { id: String(p.id), name: String(p.name).slice(0, 40) }; });
+      .map(function (p) { return { id: String(p.id), name: String(p.name).slice(0, 40), plan: Math.abs(Number(p.plan) || 0) }; });
     var ids = {};
     state.people.forEach(function (p) { ids[p.id] = 1; });
     var entries = Array.isArray(d.entries) ? d.entries : [];
@@ -536,6 +633,26 @@ select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.o
     r.net = r.own - r.took;
     return r;
   }
+  function personMonthly(pid, month) {
+    var expected = 0;
+    state.people.forEach(function (p) { if (p.id === pid) expected = Number(p.plan) || 0; });
+    var actual = 0;
+    state.entries.forEach(function (e) {
+      if (e.type === 'topup' && e.monthly && e.personId === pid && e.date.slice(0, 7) === month) actual += e.amount;
+    });
+    return { expected: expected, actual: actual, gap: expected - actual };
+  }
+  function monthlySummary(month) {
+    var r = { expected: 0, actual: 0, gap: 0, planned: 0 };
+    state.people.forEach(function (p) {
+      var m = personMonthly(p.id, month);
+      if (m.expected > 0) r.planned++;
+      r.expected += m.expected;
+      r.actual += m.actual;
+    });
+    r.gap = r.expected - r.actual;
+    return r;
+  }
   function netLabel(n) {
     if (n > 0) return 'يرجعله ' + num(n);
     if (n < 0) return 'عليه ' + num(-n);
@@ -573,6 +690,19 @@ select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.o
     $('#potOut').textContent = num(t.spentPot);
     var pt = $('#potTaken');
     if (pt) pt.textContent = num(t.taken);
+    var ml = $('#potMonthly');
+    if (ml) {
+      if (!state.people.length) ml.innerHTML = '';
+      else {
+        var ms = monthlySummary(todayISO().slice(0, 7));
+        if (!ms.planned) {
+          ml.innerHTML = 'إيداع الشهر: حددي المتوقع لكل شخص من تبويب «الأشخاص» ←';
+        } else {
+          ml.innerHTML = '📅 إيداع الشهر: <b>' + num(ms.actual) + '</b> من <b>' + num(ms.expected) + '</b> · ' +
+            (ms.gap > 0 ? 'فاضل ' + num(ms.gap) : 'مكتمل ✓');
+        }
+      }
+    }
     $('#statSpent').textContent = money(t.spentTotal);
     $('#statOwn').textContent = money(t.spentOwn);
     $('#curInput').value = state.currency;
@@ -638,11 +768,16 @@ select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.o
     return Object.keys(set).sort().reverse();
   }
   function analysisTotals(month) {
-    var r = { inPot: 0, spentPot: 0, spentOwn: 0, spentTotal: 0, taken: 0, count: 0, cats: {}, people: {} };
+    var r = { inPot: 0, inPotMonthly: 0, inPotOnce: 0, spentPot: 0, spentOwn: 0, spentTotal: 0, taken: 0, count: 0, cats: {}, people: {} };
     state.entries.forEach(function (e) {
       if (month !== 'all' && e.date.slice(0, 7) !== month) return;
       var p = r.people[e.personId] || (r.people[e.personId] = { took: 0, own: 0, spentPot: 0, topup: 0, count: 0, net: 0 });
-      if (e.type === 'topup') { r.inPot += e.amount; p.topup += e.amount; p.count++; return; }
+      if (e.type === 'topup') {
+        r.inPot += e.amount;
+        if (e.monthly) r.inPotMonthly += e.amount; else r.inPotOnce += e.amount;
+        p.topup += e.amount; p.count++;
+        return;
+      }
       if (e.type === 'take') { r.taken += e.amount; p.took += e.amount; p.count++; return; }
       r.count++;
       p.count++;
@@ -703,10 +838,37 @@ select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.o
     var left = t.inPot - t.spentPot - t.taken;
     $('#monthStats').innerHTML =
       '<div class="closeRow"><span class="k">دخل الشهر (إيداع في الصندوق)</span><span class="v">' + money(t.inPot) + '</span></div>' +
+      '<div class="closeRow"><span class="k">منها إيداع شهري / لمرة واحدة</span><span class="v">' + num(t.inPotMonthly) + ' / ' + num(t.inPotOnce) + '</span></div>' +
       '<div class="closeRow"><span class="k">اتصرف من الصندوق</span><span class="v">' + money(t.spentPot) + '</span></div>' +
       '<div class="closeRow"><span class="k">اتصرف من فلوس خاصة</span><span class="v">' + money(t.spentOwn) + '</span></div>' +
       '<div class="closeRow"><span class="k">اتسحب من الصندوق (مش مصروف لسه)</span><span class="v">' + money(t.taken) + '</span></div>' +
       '<div class="closeRow"><span class="k">' + (left >= 0 ? 'الفاضل في الصندوق' : 'الصندوق بالسالب') + '</span><span class="v ' + (left >= 0 ? 'pos' : 'neg') + '">' + money(left) + '</span></div>';
+
+    var boxD = $('#depositBox');
+    if (ui.month === 'all') {
+      boxD.innerHTML = '<div class="hint">اختاري شهر معين من فوق عشان تشوفي إيداع الشهر مقابل المتوقع.</div>';
+    } else if (!state.people.length) {
+      boxD.innerHTML = '<div class="hint">ضيفي الأشخاص الأول.</div>';
+    } else {
+      var rows = state.people.map(function (p) { return { p: p, m: personMonthly(p.id, ui.month) }; });
+      var any = rows.some(function (r) { return r.m.expected > 0 || r.m.actual > 0; });
+      if (!any) {
+        boxD.innerHTML = '<div class="hint">حددي «الإيداع الشهري المتوقع» لكل شخص من تبويب «الأشخاص»، وبعدها هتشوفي هنا المتوقع واللي اتحط فعلاً والفاضل.</div>';
+      } else {
+        var dh = rows.map(function (r) {
+          var gapTxt = r.m.gap > 0 ? 'فاضل ' + num(r.m.gap) : (r.m.gap < 0 ? 'زيادة ' + num(-r.m.gap) : 'مكتمل ✓');
+          var gapCls = r.m.gap > 0 ? 'neg' : (r.m.gap < 0 ? 'pos' : 'pos');
+          return '<div class="row"><div class="av">' + esc(initial(r.p.name)) + '</div>' +
+            '<div class="grow"><div class="nm">' + esc(r.p.name) + '</div>' +
+            '<div class="mt">متوقع ' + num(r.m.expected) + ' · حط ' + num(r.m.actual) + '</div>' +
+            '<div class="mt ' + gapCls + '" style="font-weight:700">' + gapTxt + '</div></div></div>';
+        }).join('');
+        var tot = monthlySummary(ui.month);
+        dh += '<div class="closeRow" style="margin-top:8px"><span class="k">الإجمالي: متوقع / اتحط</span><span class="v">' +
+          num(tot.expected) + ' / ' + num(tot.actual) + '</span></div>';
+        boxD.innerHTML = dh;
+      }
+    }
 
     var box = $('#saveBox');
     if (ui.month === 'all') {
@@ -758,13 +920,18 @@ select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.o
     }
     box.innerHTML = state.people.map(function (p) {
       var r = personTotals(p.id);
-      return '<div class="row">' +
+      return '<div class="prow">' +
+        '<div class="row" style="border:0;padding:0">' +
         '<div class="av">' + esc(initial(p.name)) + '</div>' +
         '<div class="grow"><div class="nm">' + esc(p.name) + '</div>' +
         '<div class="mt">أخد من الصندوق: ' + num(r.took) + ' · دفع من جيبه: ' + num(r.own) + '</div>' +
         '<div class="mt">إيداع: ' + num(r.topup) + ' · ' + r.count + ' حركة</div>' +
         '<div class="mt ' + (r.net > 0 ? 'pos' : (r.net < 0 ? 'neg' : '')) + '" style="font-weight:700">' + esc(netLabel(r.net)) + '</div></div>' +
         '<button class="del" data-action="del-person" data-id="' + esc(p.id) + '" aria-label="حذف">✕</button>' +
+        '</div>' +
+        '<div class="planline"><label>الإيداع الشهري المتوقع / Monthly deposit</label>' +
+        '<input type="text" inputmode="decimal" dir="ltr" class="planInput" data-plan-id="' + esc(p.id) + '" value="' +
+        (p.plan ? num(p.plan) : '') + '" placeholder="0"></div>' +
         '</div>';
     }).join('');
   }
@@ -810,7 +977,8 @@ select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.o
       var ty = e.type;
       var ico = svgIcon(ty);
       var cls = ty === 'expense' ? '' : ty;
-      var badge = '<span class="badge ' + (ty === 'expense' ? '' : ty) + '">' + esc(typeLabel(ty)) + '</span>';
+      var badgeText = ty === 'topup' ? (e.monthly ? 'إيداع الشهر' : 'إيداع لمرة واحدة') : typeLabel(ty);
+      var badge = '<span class="badge ' + (ty === 'expense' ? '' : ty) + '">' + esc(badgeText) + '</span>';
       var sign = ty === 'topup' ? '+' : '\u2212';
       var amtCls = ty === 'topup' ? 'in' : (ty === 'take' ? 'take' : 'out');
       var showCat = ty === 'expense' || ty === 'own';
@@ -860,6 +1028,117 @@ select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.o
     var l = labels[type] || labels.expense;
     $('#descLabel').textContent = l[0];
     $('#fDesc').placeholder = l[1];
+    var dk = $('#depositKindField');
+    if (dk) dk.style.display = type === 'topup' ? '' : 'none';
+  }
+  function setDepositKind(kind) {
+    ui.depositKind = kind === 'once' ? 'once' : 'monthly';
+    $all('#depositKindSeg button').forEach(function (b) {
+      b.classList.toggle('on', b.getAttribute('data-kind') === ui.depositKind);
+    });
+  }
+
+  /* ---------- quick add sheet ---------- */
+  var qk = { type: 'expense', personId: '', cat: 'other', kind: 'monthly', catOpen: false };
+
+  function renderQuick() {
+    $all('#qTypeSeg button').forEach(function (b) {
+      b.classList.toggle('on', b.getAttribute('data-qtype') === qk.type);
+    });
+    var ppl = $('#qPeople');
+    if (!ppl) return;
+    if (!state.people.length) {
+      ppl.innerHTML = '<div class="hint" style="margin:0">مفيش أشخاص لسه. ضيفي شخص من تبويب «الأشخاص».</div>';
+    } else {
+      ppl.innerHTML = state.people.map(function (p) {
+        return '<button class="pchip' + (qk.personId === p.id ? ' on' : '') + '" data-qperson="' + esc(p.id) + '">' + esc(p.name) + '</button>';
+      }).join('');
+    }
+    var showCat = qk.type === 'expense' || qk.type === 'own';
+    var cf = $('#qCatField');
+    if (cf) cf.style.display = showCat ? '' : 'none';
+    var kf = $('#qKindField');
+    if (kf) kf.style.display = qk.type === 'topup' ? '' : 'none';
+    var lbl = $('#qDescLabel');
+    if (lbl) lbl.textContent = qk.type === 'topup' ? 'ملاحظة (اختياري) / Note' :
+      (qk.type === 'take' ? 'سحب ليه؟ (اختياري) / Why' : 'دفع في إيه؟ (اختياري) / What for');
+    var tg = $('#qCatToggle');
+    if (tg) {
+      var sel = (qk.cat && qk.cat !== 'other') ? catInfo(qk.cat).em + ' ' + catInfo(qk.cat).ar : '';
+      tg.textContent = qk.catOpen
+        ? '− التصنيف / Category'
+        : (sel ? '＋ التصنيف · ' + sel : '＋ التصنيف (اختياري) / Category');
+    }
+    var cats = $('#qCats');
+    if (cats) {
+      cats.style.display = qk.catOpen ? '' : 'none';
+      var html = CATS.map(function (c) {
+        return '<button class="cat' + (qk.cat === c.id ? ' on' : '') + '" data-qcat="' + c.id + '">' + esc(c.em + ' ' + c.ar) + '</button>';
+      }).join('');
+      html += state.customCats.map(function (l) {
+        var key = 'c:' + l;
+        return '<button class="cat' + (qk.cat === key ? ' on' : '') + '" data-qcat="' + esc(key) + '">' + esc('\uD83C\uDFF7\uFE0F ' + l) + '</button>';
+      }).join('');
+      cats.innerHTML = html;
+    }
+    $all('#qKindSeg button').forEach(function (b) {
+      b.classList.toggle('on', b.getAttribute('data-qkind') === qk.kind);
+    });
+  }
+  function openQuick() {
+    qk.catOpen = false;
+    if (!state.people.some(function (p) { return p.id === qk.personId; })) {
+      qk.personId = state.people.length ? state.people[0].id : '';
+    }
+    renderQuick();
+    $('#quickSheet').classList.add('on');
+    document.body.style.overflow = 'hidden';
+    setTimeout(function () { var a = $('#qAmount'); if (a) { try { a.focus(); } catch (e) {} } }, 140);
+  }
+  function closeQuick() {
+    $('#quickSheet').classList.remove('on');
+    document.body.style.overflow = '';
+  }
+  function qkSave() {
+    if (!state.people.length) { closeQuick(); setTab('people'); toast('ضيفي شخص الأول'); return; }
+    if (!qk.personId) { toast('اختاري مين دفع'); return; }
+    var amount = parseAmount($('#qAmount').value);
+    if (!(amount > 0)) { toast('اكتبي مبلغ أكبر من صفر'); $('#qAmount').focus(); return; }
+    var type = qk.type;
+    var showCat = type === 'expense' || type === 'own';
+    state.entries.push({
+      id: uid(),
+      personId: qk.personId,
+      desc: $('#qDesc').value.trim().slice(0, 120),
+      amount: Math.round(amount * 100) / 100,
+      cat: showCat ? qk.cat : 'other',
+      type: type,
+      monthly: type === 'topup' ? qk.kind === 'monthly' : false,
+      date: todayISO(),
+      createdAt: Date.now()
+    });
+    save();
+    $('#qAmount').value = '';
+    $('#qDesc').value = '';
+    renderAll();
+    closeQuick();
+    toast(type === 'topup' ? 'تم تسجيل الإيداع ✓' : type === 'take' ? 'تم تسجيل اللي أخده ✓' :
+      type === 'own' ? 'تم تسجيل الدفع من جيبه ✓' : 'تم تسجيل المصروف ✓');
+  }
+  function qkToFull() {
+    var amount = $('#qAmount').value;
+    var desc = $('#qDesc').value;
+    closeQuick();
+    setTab('add');
+    setType(qk.type);
+    renderPersonSelect();
+    if (qk.personId) $('#fPerson').value = qk.personId;
+    $('#fAmount').value = amount;
+    $('#fDesc').value = desc;
+    ui.cat = qk.cat;
+    renderCatChips();
+    setDepositKind(qk.kind);
+    window.scrollTo(0, 0);
   }
 
   /* ---------- actions ---------- */
@@ -871,7 +1150,7 @@ select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.o
       toast('الاسم ده موجود بالفعل');
       return;
     }
-    state.people.push({ id: uid(), name: name });
+    state.people.push({ id: uid(), name: name, plan: 0 });
     input.value = '';
     save();
     renderAll();
@@ -906,6 +1185,7 @@ select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.o
       amount: Math.round(amount * 100) / 100,
       cat: cat,
       type: type,
+      monthly: type === 'topup' ? ui.depositKind === 'monthly' : false,
       date: date,
       createdAt: Date.now()
     });
@@ -978,7 +1258,7 @@ select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.o
     return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
   }
   function exportCSV() {
-    var rows = [['Date', 'Person', 'Description', 'Category', 'Type', 'Paid from', 'Amount', 'Currency']];
+    var rows = [['Date', 'Person', 'Description', 'Category', 'Type', 'Paid from', 'Amount', 'Currency', 'Deposit kind']];
     state.entries.slice().sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : a.createdAt - b.createdAt; })
       .forEach(function (e) {
         rows.push([
@@ -989,7 +1269,8 @@ select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.o
           e.type === 'topup' ? 'Deposit to pot' : e.type === 'take' ? 'Withdrawal from pot' : e.type === 'own' ? 'Own money' : 'Expense from pot',
           e.type === 'own' ? 'Own pocket' : 'Shared pot',
           e.amount,
-          state.currency
+          state.currency,
+          e.type === 'topup' ? (e.monthly ? 'Monthly' : 'One-off') : ''
         ]);
       });
     var csv = '\ufeff' + rows.map(function (r) { return r.map(csvCell).join(','); }).join('\r\n');
@@ -1012,7 +1293,7 @@ select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.o
         return;
       }
       var people = d.people.filter(function (p) { return p && p.id && p.name; })
-        .map(function (p) { return { id: String(p.id), name: String(p.name).slice(0, 40) }; });
+        .map(function (p) { return { id: String(p.id), name: String(p.name).slice(0, 40), plan: Math.abs(Number(p.plan) || 0) }; });
       var ids = {};
       people.forEach(function (p) { ids[p.id] = 1; });
       var entries = d.entries.map(normalizeEntry).filter(function (e) { return e.personId && ids[e.personId]; });
@@ -1059,6 +1340,8 @@ select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.o
     if (typeBtn) { setType(typeBtn.getAttribute('data-type')); return; }
     var catBtn = ev.target.closest ? ev.target.closest('[data-cat]') : null;
     if (catBtn) { ui.cat = catBtn.getAttribute('data-cat'); renderCatChips(); return; }
+    var kindBtn = ev.target.closest ? ev.target.closest('[data-kind]') : null;
+    if (kindBtn) { setDepositKind(kindBtn.getAttribute('data-kind')); return; }
     var act = ev.target.closest ? ev.target.closest('[data-action]') : null;
     if (!act) return;
     var a = act.getAttribute('data-action');
@@ -1077,11 +1360,44 @@ select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.o
     else if (a === 'wipe') wipe();
   });
 
+  document.addEventListener('click', function (ev) {
+    var tg = ev.target.closest ? ev.target.closest('#qCatToggle') : null;
+    if (tg) { qk.catOpen = !qk.catOpen; renderQuick(); return; }
+    var el = ev.target.closest ? ev.target.closest('[data-qk],[data-qtype],[data-qperson],[data-qcat],[data-qkind]') : null;
+    if (!el) return;
+    if (el.hasAttribute('data-qk')) {
+      var a = el.getAttribute('data-qk');
+      if (a === 'close') closeQuick();
+      else if (a === 'save') qkSave();
+      else if (a === 'full') qkToFull();
+      return;
+    }
+    if (el.hasAttribute('data-qtype')) { qk.type = el.getAttribute('data-qtype'); renderQuick(); return; }
+    if (el.hasAttribute('data-qperson')) { qk.personId = el.getAttribute('data-qperson'); renderQuick(); return; }
+    if (el.hasAttribute('data-qcat')) { qk.cat = el.getAttribute('data-qcat'); renderQuick(); return; }
+    if (el.hasAttribute('data-qkind')) { qk.kind = el.getAttribute('data-qkind'); renderQuick(); return; }
+  });
+
   document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape' && $('#quickSheet').classList.contains('on')) { closeQuick(); return; }
+    if (ev.target && (ev.target.id === 'qAmount' || ev.target.id === 'qDesc') && ev.key === 'Enter') {
+      ev.preventDefault(); qkSave(); return;
+    }
     if (ev.key !== 'Enter') return;
     if (ev.target.id === 'fNewPerson') { ev.preventDefault(); addPerson(); }
     else if (ev.target.id === 'fAmount' || ev.target.id === 'fDesc') { ev.preventDefault(); saveEntry(); }
     else if (ev.target.id === 'curInput') { ev.target.blur(); }
+  });
+
+  document.addEventListener('change', function (ev) {
+    var t = ev.target;
+    if (!t || !t.classList || !t.classList.contains('planInput')) return;
+    var pid = t.getAttribute('data-plan-id');
+    var v = Math.round(parseAmount(t.value) * 100) / 100;
+    state.people.forEach(function (p) { if (p.id === pid) p.plan = v; });
+    save();
+    renderAll();
+    toast(v > 0 ? 'الإيداع الشهري: ' + num(v) + ' ' + state.currency : 'اتشال الإيداع الشهري');
   });
 
   $('#curInput').addEventListener('change', function () {
@@ -1101,12 +1417,15 @@ select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.o
   showStorageWarning();
   $('#fDate').value = todayISO();
   setType('expense');
+  setDepositKind('monthly');
   renderAll();
   setTab('home');
+  $('#fab').addEventListener('click', openQuick);
 
   window.__app = {
     state: state, ui: ui, save: save, renderAll: renderAll,
-    saveEntry: saveEntry, addPerson: addPerson, parseAmount: parseAmount, totals: totals
+    saveEntry: saveEntry, addPerson: addPerson, parseAmount: parseAmount, totals: totals,
+    openQuick: openQuick, closeQuick: closeQuick, qk: qk
   };
 })();
 </script>
