@@ -1,5 +1,5 @@
 /* فلوس البيت والشغل - offline shell */
-var CACHE = 'money-app-shell-v1';
+var CACHE = 'money-app-shell-v2';
 var ASSETS = [
   './',
   './index.html',
